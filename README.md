@@ -16,12 +16,12 @@
 
 ## 安装
 
-1. 到 [Releases](../../releases) 下载 `二梅K歌台-手动输入版.apk`
+1. 到 [Releases](../../releases) 下载 `ermei-ktv-v68-manual.apk`
 2. U 盘拷到盒子安装，或者用 adb：
 
 ```bash
 adb connect 192.168.1.41:5555
-adb install -r 二梅K歌台-手动输入版.apk
+adb install -r ermei-ktv-v68-manual.apk
 ```
 
 > 这个 APK 是自签名（非官方签名），如果盒子上已经装了别的来源的同包名 App（`com.ktv.app`），需要先卸载再装，卸载会清掉 B 站登录态。
