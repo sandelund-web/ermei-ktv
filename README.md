@@ -28,11 +28,12 @@ adb install -r ermei-ktv-v68-manual.apk
 
 ## 自己改、自己打包
 
-源码只有两个文件：
+`src/` 就是 APK 里 `assets/` 目录的原样拷贝，改完直接整体覆盖回去：
 
 ```
-src/ktv.html        # 全部界面与逻辑，单文件内联（约 520 KB）
+src/ktv.html        # 全部界面与逻辑，单文件内联（约 530 KB）
 src/ktv-inject.js   # 注入到 B 站页面的脚本：自动点搜索结果、接管遥控器方向键
+src/advert/ad_1~9.png  # 开屏广告图，9 张，2720×1520
 ```
 
 改完重新打包（Windows + JDK，不需要 apktool）：
@@ -40,8 +41,8 @@ src/ktv-inject.js   # 注入到 B 站页面的脚本：自动点搜索结果、�
 ```powershell
 # 1. 解包原 APK
 Expand-Archive 二梅K歌台-v68-original.apk -DestinationPath ext
-# 2. 替换页面
-Copy-Item src\ktv.html ext\assets\ktv.html -Force
+# 2. 用仓库里的 src 整体覆盖 assets
+Copy-Item src\* ext\assets\ -Recurse -Force
 # 3. 删掉原签名
 Remove-Item ext\META-INF\*.RSA, ext\META-INF\*.SF, ext\META-INF\MANIFEST.MF
 # 4. 重新打包
@@ -56,9 +57,19 @@ adb install -r ktv_signed.apk
 
 注意：从 Android 11 起，`targetSdk >= 30` 的包必须带 v2/v3 签名，jarsigner 只做 v1。这个包 `targetSdk=34`，所以在 Android 9 及更老的盒子上能装，Android 11+ 的盒子请用 apksigner 签 v2。
 
+## 开屏广告图
+
+`src/advert/ad_1.png ~ ad_9.png`，9 张，**2720×1520** PNG，合计约 34 MB，是 App 启动时那几张开屏图。
+
+换图规则：
+
+- **文件名保持 `ad_1.png ~ ad_9.png` 不变**，直接同名覆盖。原生层按这个命名加载，改名会导致开屏不显示。
+- 尺寸保持 2720×1520（9:5 比例）。尺寸不同会被拉伸。
+- 想只留几张也行，但别删中间的序号——按 1 到 9 顺序连续放，删了就留空档容易出问题。
+- 图片是原包里带出来的，属于原作者素材；你自己换成自己的图就完全没问题。
+
 ## 目录里没放的东西
 
-- **开屏广告图**（原包 `assets/advert/ad_1~9.png`，约 34 MB）：属于原作者素材，没放进仓库。缺了它不影响使用，只是开屏少几张图。要补的话从原包解出来放回 `assets/advert/` 再打包。
 - **曲库**：没有曲库。点歌是对 B 站公开搜索页发起请求，播的是 B 站上已有的公开视频。
 
 ## 说明
